@@ -25,6 +25,7 @@ namespace WebApp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Add(ProductViewModel productViewModel)
         {
             if(ModelState.IsValid)
@@ -54,6 +55,7 @@ namespace WebApp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Edit(ProductViewModel productViewModel)
         {
             if (ModelState.IsValid)
@@ -74,6 +76,12 @@ namespace WebApp.Controllers
         {
             ProductsRepository.DeleteProduct(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        public IActionResult ProductsByCategoryPartial(int categoryId)
+        {
+            var products = ProductsRepository.GetProductsByCategoryId(categoryId);
+            return PartialView("_Products", products);
         }
     }
 }
