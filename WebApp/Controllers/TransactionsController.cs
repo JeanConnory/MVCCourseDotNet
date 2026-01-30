@@ -1,11 +1,19 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using WebApp.Models;
+using UseCases.TransactionsUseCases.Interfaces;
 using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
 public class TransactionsController : Controller
 {
+    private readonly ISearchTransactionsUseCase _searchTransactionsUseCase;
+
+    public TransactionsController(ISearchTransactionsUseCase searchTransactionsUseCase)
+    {
+        _searchTransactionsUseCase = searchTransactionsUseCase;
+    }
+
+
     public IActionResult Index()
     {
         TransactionsViewModel transactionsViewModel = new TransactionsViewModel();
@@ -16,9 +24,10 @@ public class TransactionsController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Search(TransactionsViewModel transactionsViewModel)
     {
-        var transactions = TransactionsRepository.Search(transactionsViewModel.CashierName ?? string.Empty,
-                                                       transactionsViewModel.StartDate,
-                                                       transactionsViewModel.EndDate);
+        var transactions = _searchTransactionsUseCase.Execute(
+                 transactionsViewModel.CashierName ?? string.Empty,
+                 transactionsViewModel.StartDate,
+                 transactionsViewModel.EndDate);
 
         transactionsViewModel.Transactions = transactions;
 
