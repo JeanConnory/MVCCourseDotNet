@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Plugins/">
     <Project Path="Plugins.DataStore.InMemory/Plugins.DataStore.InMemory.csproj" Id="3553d5c5-700e-473b-bdfd-4f7d44a016a3" />
+    <Project Path="Plugins/Plugins.DataStore.SQL/Plugins.DataStore.SQL.csproj" Id="5a471f85-b1e7-4321-818e-18e1cba61bbe" />
   </Folder>
   <Project Path="CoreBusiness/CoreBusiness.csproj" Id="8218f195-8343-47d4-964b-c75818cb8f3a" />
   <Project Path="UseCases/UseCases.csproj" Id="62f3ab52-d5e5-4a9d-bf62-13f825f1b314" />
