@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using WebApp.Models;
+using UseCases.ProductsUseCases.Interfaces;
 
 namespace WebApp.ViewModels.Validations;
 
@@ -17,18 +17,34 @@ public class SalesViewModel_EnsureProperQuantity : ValidationAttribute
             }
             else
             {
-                var product = ProductsRepository.GetProductById(salesViewModel.SelectedProductId);
-                if (product != null)
+                var getProductByIdUseCase = validationContext.GetService(typeof(IViewSelectedProductUseCase)) as IViewSelectedProductUseCase;
+
+                if (getProductByIdUseCase != null)
                 {
-                    if (product.Quantity < salesViewModel.QuantityToSell)
+                    var product = getProductByIdUseCase.Execute(salesViewModel.SelectedProductId);
+                    if (product != null)
                     {
-                        return new ValidationResult($"Insufficient stock. Available stock for {product.Name} is {product.Quantity}.");
+                        if (product.Quantity < salesViewModel.QuantityToSell)
+                            return new ValidationResult($"{product.Name} only has {product.Quantity} left. It is not enough.");
+                    }
+                    else
+                    {
+                        return new ValidationResult("The selected product doesn't exist.");
                     }
                 }
-                else
-                {
-                    return new ValidationResult("Selected product does not exist.");
-                }
+
+                //var product = ProductsRepository.GetProductById(salesViewModel.SelectedProductId);
+                //if (product != null)
+                //{
+                //    if (product.Quantity < salesViewModel.QuantityToSell)
+                //    {
+                //        return new ValidationResult($"Insufficient stock. Available stock for {product.Name} is {product.Quantity}.");
+                //    }
+                //}
+                //else
+                //{
+                //    return new ValidationResult("Selected product does not exist.");
+                //}
             }
         }
         return ValidationResult.Success;

@@ -1,14 +1,42 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using WebApp.Models;
+﻿using CoreBusiness;
+using Microsoft.AspNetCore.Mvc;
+using UseCases.CategoriesUseCases.Interfaces;
+using UseCases.ProductsUseCases.Interfaces;
 using WebApp.ViewModels;
 
 namespace WebApp.Controllers
 {
     public class ProductsController : Controller
     {
+        private readonly IAddProductUseCase _addProductUseCase;
+        private readonly IEditProductUseCase _editProductUseCase;
+        private readonly IDeleteProductUseCase _deleteProductUseCase;
+        private readonly IViewSelectedProductUseCase _viewSelectedProductUseCase;
+        private readonly IViewProductsUseCase _viewProductsUseCase;
+        private readonly IViewCategoriesUseCase _viewCategoriesUseCase;
+        private readonly IViewProductsInCategoryUseCase _viewProductsInCategoryUseCase;
+
+        public ProductsController(IAddProductUseCase addProductUseCase,
+            IEditProductUseCase editProductUseCase,
+            IDeleteProductUseCase deleteProductUseCase,
+            IViewSelectedProductUseCase viewSelectedProductUseCase,
+            IViewProductsUseCase viewProductsUseCase,
+            IViewCategoriesUseCase viewCategoriesUseCase,
+            IViewProductsInCategoryUseCase viewProductsInCategoryUseCase
+            )
+        {
+            _addProductUseCase = addProductUseCase;
+            _editProductUseCase = editProductUseCase;
+            _deleteProductUseCase = deleteProductUseCase;
+            _viewSelectedProductUseCase = viewSelectedProductUseCase;
+            _viewProductsUseCase = viewProductsUseCase;
+            _viewCategoriesUseCase = viewCategoriesUseCase;
+            _viewProductsInCategoryUseCase = viewProductsInCategoryUseCase;
+        }
+
         public IActionResult Index()
         {
-            var products = ProductsRepository.GetProducts(loadCategory: true);
+            var products = _viewProductsUseCase.Execute(loadCategory: true);
             return View(products);
         }
 
@@ -18,7 +46,7 @@ namespace WebApp.Controllers
 
             var productViewModel = new ProductViewModel
             {
-                Categories = CategoriesRepository.GetCategories()
+                Categories = _viewCategoriesUseCase.Execute()
             };
 
             return View(productViewModel);
@@ -28,15 +56,15 @@ namespace WebApp.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Add(ProductViewModel productViewModel)
         {
-            if(ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                ProductsRepository.AddProduct(productViewModel.Product);
+                _addProductUseCase.Execute(productViewModel.Product);
                 return RedirectToAction(nameof(Index));
             }
 
             ViewBag.Action = "add";
 
-            productViewModel.Categories = CategoriesRepository.GetCategories();
+            productViewModel.Categories = _viewCategoriesUseCase.Execute();
 
             return View(productViewModel);
         }
@@ -47,8 +75,8 @@ namespace WebApp.Controllers
 
             var productViewModel = new ProductViewModel
             {
-                Product = ProductsRepository.GetProductById(id) ?? new Product(),
-                Categories = CategoriesRepository.GetCategories()
+                Product = _viewSelectedProductUseCase.Execute(id) ?? new Product(),
+                Categories = _viewCategoriesUseCase.Execute()
             };
 
             return View(productViewModel);
@@ -60,13 +88,13 @@ namespace WebApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                ProductsRepository.UpdateProduct(productViewModel.Product.ProductId, productViewModel.Product);
+                _editProductUseCase.Execute(productViewModel.Product.ProductId, productViewModel.Product);
                 return RedirectToAction(nameof(Index));
             }
 
             ViewBag.Action = "edit";
 
-            productViewModel.Categories = CategoriesRepository.GetCategories();
+            productViewModel.Categories = _viewCategoriesUseCase.Execute();
             return View(productViewModel);
         }
 
@@ -74,13 +102,13 @@ namespace WebApp.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
-            ProductsRepository.DeleteProduct(id);
+            _deleteProductUseCase.Execute(id);
             return RedirectToAction(nameof(Index));
         }
 
         public IActionResult ProductsByCategoryPartial(int categoryId)
         {
-            var products = ProductsRepository.GetProductsByCategoryId(categoryId);
+            var products = _viewProductsInCategoryUseCase.Execute(categoryId);
             return PartialView("_Products", products);
         }
     }

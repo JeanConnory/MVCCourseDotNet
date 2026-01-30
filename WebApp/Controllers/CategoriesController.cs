@@ -1,13 +1,30 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using WebApp.Models;
+﻿using CoreBusiness;
+using Microsoft.AspNetCore.Mvc;
+using UseCases.CategoriesUseCases.Interfaces;
 
 namespace WebApp.Controllers
 {
     public class CategoriesController : Controller
     {
+        private readonly IViewCategoriesUseCase _viewCategoriesUseCase;
+        private readonly IViewSelectedCategoryUseCase _viewSelectedCategoryUseCase;
+        private readonly IAddCategoryUseCase _addCategoryUseCase;
+        private readonly IEditCategoryUseCase _editCategoryUseCase;
+        private readonly IDeleteCategoryUseCase _deleteCategoryUseCase;
+
+        public CategoriesController(IViewCategoriesUseCase viewCategoriesUseCase, IViewSelectedCategoryUseCase viewSelectedCategoryUseCase,
+            IAddCategoryUseCase addCategoryUseCase, IEditCategoryUseCase editCategoryUseCase, IDeleteCategoryUseCase deleteCategoryUseCase)
+        {
+            _viewCategoriesUseCase = viewCategoriesUseCase;
+            _viewSelectedCategoryUseCase = viewSelectedCategoryUseCase;
+            _addCategoryUseCase = addCategoryUseCase;
+            _editCategoryUseCase = editCategoryUseCase;
+            _deleteCategoryUseCase = deleteCategoryUseCase;
+        }
+
         public IActionResult Index()
         {
-            var categories = CategoriesRepository.GetCategories();
+            var categories = _viewCategoriesUseCase.Execute();
             return View(categories);
         }
 
@@ -24,7 +41,7 @@ namespace WebApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                CategoriesRepository.AddCategory(category);
+                _addCategoryUseCase.Execute(category);
                 return RedirectToAction(nameof(Index));
             }
 
@@ -37,7 +54,7 @@ namespace WebApp.Controllers
         {
             ViewBag.Action = "edit";
 
-            var category = CategoriesRepository.GetCategoryById(id.HasValue ? id.Value : 0);
+            var category = _viewSelectedCategoryUseCase.Execute(id.HasValue ? id.Value : 0);
 
             return View(category);
         }
@@ -48,7 +65,7 @@ namespace WebApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                CategoriesRepository.UpdateCategory(category.CategoryId, category);
+                _editCategoryUseCase.Execute(category.CategoryId, category);
                 return RedirectToAction(nameof(Index));
             }
 
@@ -61,7 +78,7 @@ namespace WebApp.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int categoryId)
         {
-            CategoriesRepository.DeleteCategory(categoryId);
+            _deleteCategoryUseCase.Execute(categoryId);
             return RedirectToAction(nameof(Index));
         }
     }
