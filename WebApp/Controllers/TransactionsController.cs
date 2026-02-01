@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using UseCases.TransactionsUseCases.Interfaces;
 using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
+[Authorize]
 public class TransactionsController : Controller
 {
     private readonly ISearchTransactionsUseCase _searchTransactionsUseCase;
