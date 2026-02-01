@@ -8,6 +8,8 @@ using UseCases.ProductsUseCases;
 using UseCases.ProductsUseCases.Interfaces;
 using UseCases.TransactionsUseCases;
 using UseCases.TransactionsUseCases.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using WebApp.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,12 +18,29 @@ if(builder.Environment.IsEnvironment("QA"))
     builder.WebHost.UseStaticWebAssets();
 }
 
+builder.Services.AddDbContext<AccountContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MarketManagement"));
+});
+
 builder.Services.AddDbContext<MarketContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("MarketManagement"));
 });
 
+builder.Services.AddDefaultIdentity<IdentityUser>(options => 
+    options.SignIn.RequireConfirmedAccount = true)
+.AddEntityFrameworkStores<AccountContext>();
+
+builder.Services.AddRazorPages();
+
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Inventory", p => p.RequireClaim("Position", "Inventory"));
+    options.AddPolicy("Cashiers", p => p.RequireClaim("Position", "Cashier"));
+});
 
 if (builder.Environment.IsEnvironment("QA"))
 {
@@ -61,6 +80,11 @@ var app = builder.Build();
 app.UseRouting();
 
 app.MapStaticAssets();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapRazorPages();
 
 app.MapControllerRoute(
     name: "default",
